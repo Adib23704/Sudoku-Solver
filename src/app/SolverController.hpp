@@ -20,7 +20,6 @@ class SolverController : public QObject {
 
   Q_PROPERTY(QVariantList cells READ cells NOTIFY viewChanged)
   Q_PROPERTY(QVariantList givens READ givens NOTIFY viewChanged)
-  Q_PROPERTY(QVariantList candidates READ candidates NOTIFY viewChanged)
 
   Q_PROPERTY(int activeRow READ activeRow NOTIFY viewChanged)
   Q_PROPERTY(int activeCol READ activeCol NOTIFY viewChanged)
@@ -35,11 +34,8 @@ class SolverController : public QObject {
   Q_PROPERTY(int eventCount READ eventCount NOTIFY viewChanged)
 
   Q_PROPERTY(QStringList puzzleNames READ puzzleNames CONSTANT)
-  Q_PROPERTY(QStringList algorithmNames READ algorithmNames CONSTANT)
   Q_PROPERTY(QStringList speedLabels READ speedLabels CONSTANT)
-  Q_PROPERTY(int algorithm READ algorithm WRITE setAlgorithm NOTIFY algorithmChanged)
   Q_PROPERTY(int speedIndex READ speedIndex WRITE setSpeedIndex NOTIFY speedChanged)
-  Q_PROPERTY(bool checkUnique READ checkUnique WRITE setCheckUnique NOTIFY checkUniqueChanged)
 
   Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
   Q_PROPERTY(QString busyText READ busyText NOTIFY busyChanged)
@@ -55,7 +51,6 @@ public:
 
   QVariantList cells() const { return cellList; }
   QVariantList givens() const { return givenList; }
-  QVariantList candidates() const { return candidateList; }
   int activeRow() const { return aRow; }
   int activeCol() const { return aCol; }
   int activeKind() const { return aKind; }
@@ -68,14 +63,9 @@ public:
   int eventCount() const { return replay.size(); }
 
   QStringList puzzleNames() const { return puzzles; }
-  QStringList algorithmNames() const;
   QStringList speedLabels() const;
-  int algorithm() const { return algoIndex; }
-  void setAlgorithm(int a);
   int speedIndex() const { return speed; }
   void setSpeedIndex(int s);
-  bool checkUnique() const { return uniqueCheck; }
-  void setCheckUnique(bool u);
 
   bool busy() const { return isBusy; }
   QString busyText() const { return busyMsg; }
@@ -106,9 +96,7 @@ public slots:
 
 signals:
   void viewChanged();
-  void algorithmChanged();
   void speedChanged();
-  void checkUniqueChanged();
   void busyChanged();
   void playingChanged();
   void messageChanged();
@@ -135,9 +123,7 @@ private:
 
   QStringList puzzles;
   QString puzzleName;
-  int algoIndex = 2;
   int speed = 1;
-  bool uniqueCheck = false;
   double budget = 0;
 
   bool isBusy = false;
@@ -146,7 +132,7 @@ private:
   QTimer timer;
   atomic<bool> cancelFlag{false};
 
-  QVariantList cellList, givenList, candidateList;
+  QVariantList cellList, givenList;
   QVariantMap live, resultMap;
   QVariantList comparisonList;
   int aRow = -1, aCol = -1, aKind = 0, aValue = 0, aTick = 0;

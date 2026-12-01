@@ -78,71 +78,9 @@ Item {
       }
 
       Text {
-        text: "Algorithm"
+        text: "Solver: MRV + propagation"
         color: Theme.textDim
         font.pixelSize: 11
-        font.bold: true
-      }
-
-      Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: algoCol.implicitHeight + 8
-        radius: 6
-        color: Theme.panel
-        border.width: 1
-        border.color: Theme.border
-        opacity: lab.busy ? 0.5 : 1
-
-        ColumnLayout {
-          id: algoCol
-          anchors.fill: parent
-          anchors.margins: 4
-          spacing: 2
-
-          Repeater {
-            model: lab.algorithmNames
-            Rectangle {
-              Layout.fillWidth: true
-              implicitHeight: 28
-              radius: 4
-              color: lab.algorithm === index ? Theme.panelAlt : "transparent"
-
-              RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 8
-                anchors.rightMargin: 8
-                spacing: 8
-                Rectangle {
-                  width: 7
-                  height: 7
-                  radius: 3.5
-                  color: lab.algorithm === index ? Theme.blue : Theme.borderStrong
-                }
-                Text {
-                  text: modelData
-                  color: lab.algorithm === index ? Theme.text : Theme.textDim
-                  font.pixelSize: 12
-                  font.bold: lab.algorithm === index
-                }
-              }
-              MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: if (!lab.busy)
-                  lab.algorithm = index
-              }
-            }
-          }
-        }
-      }
-
-      AppButton {
-        Layout.fillWidth: true
-        implicitHeight: 28
-        text: lab.checkUnique ? "Uniqueness check: ON" : "Uniqueness check: OFF"
-        checked: lab.checkUnique
-        enabledButton: !lab.busy
-        onClicked: lab.checkUnique = !lab.checkUnique
       }
 
       AppButton {
@@ -162,33 +100,19 @@ Item {
       Layout.fillHeight: true
       spacing: 10
 
-      RowLayout {
+      Text {
         Layout.fillWidth: true
-        spacing: 8
-
-        AppButton {
-          id: candToggle
-          text: "Candidates"
-          checkable: true
-          checked: true
-          implicitHeight: 26
-        }
-        Item {
-          Layout.fillWidth: true
-        }
-        Text {
-          text: lab.message !== "" ? lab.message : lab.hasReplay ? "" : "Click a cell and type 1-9 (0 or Backspace clears)"
-          color: lab.message !== "" ? Theme.amber : Theme.textDim
-          font.pixelSize: 11
-          elide: Text.ElideRight
-        }
+        readonly property bool replaying: lab.hasReplay && lab.eventIndex < lab.eventCount
+        text: lab.busy ? "Solving..." : (replaying ? (lab.playing ? "Playing steps..." : "Paused") : (lab.message !== "" ? lab.message : lab.hasReplay ? "" : "Click a cell and type 1-9 (0 or Backspace clears)"))
+        color: (!replaying && lab.message !== "") ? Theme.amber : Theme.textDim
+        font.pixelSize: 11
+        elide: Text.ElideRight
       }
 
       SudokuBoard {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 300
-        showCandidates: candToggle.checked
       }
 
       RowLayout {
@@ -296,18 +220,19 @@ Item {
           }
 
           Repeater {
+            readonly property bool replaying: lab.hasReplay && lab.eventIndex < lab.eventCount
             model: [
               {
                 k: "Status",
-                v: lab.result.status || "-"
+                v: (lab.busy || lab.playing) ? "Solving..." : (replaying ? "Paused" : (lab.result.status || "-"))
               },
               {
                 k: "Recursive calls",
-                v: screen.n(lab.result.calls)
+                v: (lab.busy || replaying) ? "-" : screen.n(lab.result.calls)
               },
               {
                 k: "Search time",
-                v: screen.ms(lab.result.timeMs)
+                v: (lab.busy || replaying) ? "-" : screen.ms(lab.result.timeMs)
               },
               {
                 k: "Attempts (live)",

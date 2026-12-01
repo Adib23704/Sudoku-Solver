@@ -66,7 +66,7 @@ Window {
         }
 
         Text {
-          text: lab.algorithmNames[lab.algorithm] + (lab.currentPuzzle !== "" ? "  |  " + lab.currentPuzzle : "")
+          text: (win.page === 0 ? "MRV + propagation" : "Basic vs MRV vs Propagation") + (lab.currentPuzzle !== "" ? "  |  " + lab.currentPuzzle : "")
           color: Theme.textDim
           font.pixelSize: 12
         }

@@ -4,7 +4,6 @@ import SudokuLab
 Item {
   id: board
 
-  property bool showCandidates: true
   property int selected: -1
   readonly property bool editable: !lab.hasReplay && !lab.busy
 
@@ -52,8 +51,6 @@ Item {
 
         value: lab.cells[index]
         given: lab.givens[index]
-        mask: lab.candidates[index]
-        showCandidates: board.showCandidates
 
         isActive: lab.hasReplay && lab.activeRow >= 0 && index === lab.activeRow * 9 + lab.activeCol
         kind: lab.activeKind

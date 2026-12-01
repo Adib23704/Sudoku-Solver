@@ -6,8 +6,6 @@ Item {
 
   property int value: 0
   property bool given: false
-  property int mask: 0
-  property bool showCandidates: true
 
   property bool isActive: false
   property int kind: 0
@@ -57,28 +55,6 @@ Item {
     font.pixelSize: cell.height * 0.52
     font.bold: cell.given
     color: cell.given ? Theme.text : cell.trying ? Theme.blue : cell.rejected ? Theme.red : cell.removed ? Theme.amber : Theme.green
-  }
-
-  Grid {
-    anchors.fill: parent
-    anchors.margins: 3
-    columns: 3
-    rows: 3
-    visible: cell.showCandidates && cell.value === 0 && !cell.trying && !cell.rejected && !cell.removed
-
-    Repeater {
-      model: 9
-      Item {
-        width: (cell.width - 6) / 3
-        height: (cell.height - 6) / 3
-        Text {
-          anchors.centerIn: parent
-          text: (cell.mask & (1 << index)) ? (index + 1) : ""
-          font.pixelSize: Math.max(7, cell.height * 0.19)
-          color: (cell.isActive && cell.eventValue === index + 1) ? Theme.blue : Theme.textDim
-        }
-      }
-    }
   }
 
   NumberAnimation {

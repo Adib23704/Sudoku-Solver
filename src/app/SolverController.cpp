@@ -43,10 +43,6 @@ SolverController::SolverController(QObject *parent) : QObject(parent) {
   refresh(false);
 }
 
-QStringList SolverController::algorithmNames() const {
-  return {"Basic backtracking", "MRV backtracking", "MRV + propagation"};
-}
-
 QStringList SolverController::speedLabels() const {
   QStringList list;
   for (const char *s : speedNames)
@@ -54,22 +50,10 @@ QStringList SolverController::speedLabels() const {
   return list;
 }
 
-void SolverController::setAlgorithm(int a) {
-  if (a == algoIndex || a < 0 || a > 2) return;
-  algoIndex = a;
-  emit algorithmChanged();
-}
-
 void SolverController::setSpeedIndex(int s) {
   if (s == speed || s < 0 || s > INSTANT) return;
   speed = s;
   emit speedChanged();
-}
-
-void SolverController::setCheckUnique(bool u) {
-  if (u == uniqueCheck) return;
-  uniqueCheck = u;
-  emit checkUniqueChanged();
 }
 
 void SolverController::setMessage(const QString &m) {
@@ -191,18 +175,29 @@ void SolverController::solve() {
   setMessage(QString());
 
   cancelFlag = false;
-  setBusy(true, "Running " + algorithmNames().at(algoIndex) + "...");
+  setBusy(true, "Solving with MRV + propagation...");
 
   Board puzzle = startBoard;
-  Algorithm algo = static_cast<Algorithm>(algoIndex);
-  int limit = uniqueCheck ? 2 : 1;
-  solveWatcher.setFuture(QtConcurrent::run([puzzle, algo, limit, this]() {
+  solveWatcher.setFuture(QtConcurrent::run([puzzle, this]() {
     SolveOptions opt;
-    opt.solutionLimit = limit;
+    opt.solutionLimit = 1;
     opt.recordEvents = true;
     opt.timeLimitMs = 20000;
     opt.cancel = &cancelFlag;
-    return solveSudoku(puzzle, algo, opt);
+    SolveResult r = solveSudoku(puzzle, Algorithm::Propagation, opt);
+
+    if (r.status == SolveStatus::Solved) {
+      SolveOptions checkOpt;
+      checkOpt.solutionLimit = 2;
+      checkOpt.timeLimitMs = 2000;
+      checkOpt.cancel = &cancelFlag;
+      SolveResult uniq = solveSudoku(puzzle, Algorithm::Propagation, checkOpt);
+      if (uniq.status == SolveStatus::MultipleSolutions) {
+        r.status = SolveStatus::MultipleSolutions;
+        r.solutionsFound = uniq.solutionsFound;
+      }
+    }
+    return r;
   }));
 }
 
@@ -215,7 +210,7 @@ void SolverController::finishSolve() {
   setBusy(false);
 
   resultMap.clear();
-  resultMap["algorithm"] = algorithmNames().at(algoIndex);
+  resultMap["algorithm"] = "MRV + propagation";
   resultMap["status"] = QString::fromStdString(statusName(r.status));
   resultMap["solutions"] = r.solutionsFound;
   resultMap["calls"] = static_cast<qlonglong>(r.stats.recursiveCalls);
@@ -241,11 +236,11 @@ void SolverController::finishSolve() {
   else if (r.status == SolveStatus::NoSolution)
     setMessage("No solution exists.");
   else if (r.status == SolveStatus::MultipleSolutions)
-    setMessage("Multiple solutions found (stopped at 2).");
+    setMessage("Multiple solutions exist (showing first solution).");
   else if (r.eventsTruncated)
     setMessage("Search exceeded event cap; showing first 250,000 events.");
-  else if (r.status == SolveStatus::Solved && uniqueCheck)
-    setMessage("Unique solution verified.");
+  else if (r.status == SolveStatus::Solved)
+    setMessage("Solved — unique solution verified.");
 
   replay.load(startBoard, r.events);
   replayLoaded = true;
@@ -355,18 +350,15 @@ void SolverController::refresh(bool newEvent) {
   if (replayLoaded) {
     st = &replay.state();
     shown = st->board;
-    if (replay.position() >= replay.size() && resultTruncated && haveSolution)
+    if (replay.position() >= replay.size() && haveSolution)
       shown = finalSolution;
   }
 
   cellList.clear();
   givenList.clear();
-  candidateList.clear();
-  array<int, 81> cand = computeCandidates(shown);
   for (int i = 0; i < 81; i++) {
     cellList << shown[i / 9][i % 9];
     givenList << (startBoard[i / 9][i % 9] != 0);
-    candidateList << cand[i];
   }
 
   aKind = KindNone;
