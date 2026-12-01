@@ -63,4 +63,7 @@ qt_add_resources(sudoku_lab puzzle_files
 )
 
 target_link_libraries(sudoku_lab PRIVATE Qt6::Quick Qt6::Concurrent)
-set_target_properties(sudoku_lab PROPERTIES WIN32_EXECUTABLE TRUE)
+set_target_properties(sudoku_lab PROPERTIES
+    WIN32_EXECUTABLE TRUE
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/app"
+)
