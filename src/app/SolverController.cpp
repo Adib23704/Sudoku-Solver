@@ -3,15 +3,13 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QStandardPaths>
-#include <QTextStream>
 #include <QtConcurrent>
 
 using namespace std;
 
-static const double eventsPerSecond[] = {2.5, 5, 12, 24, 48, 192, 768, 0};
-static const char *speedNames[] = {"0.25x", "0.5x", "1x", "2x", "4x", "16x", "64x", "Instant"};
-static const int INSTANT = 7;
+static const double eventsPerSecond[] = {8, 48, 0};
+static const char *speedNames[] = {"Slow", "Fast", "Instant"};
+static const int INSTANT = 2;
 
 enum Kind {
   KindNone = 0,
@@ -413,24 +411,12 @@ void SolverController::refresh(bool newEvent) {
   if (newEvent) aTick++;
 
   live.clear();
-  pathList.clear();
-  failList.clear();
   if (st) {
     live["tried"] = static_cast<qlonglong>(st->tried);
     live["rejected"] = static_cast<qlonglong>(st->rejected);
     live["placed"] = static_cast<qlonglong>(st->placed);
     live["forced"] = static_cast<qlonglong>(st->forced);
     live["backtracks"] = static_cast<qlonglong>(st->backtracks);
-    live["depth"] = st->depth;
-    for (const GuessStep &d : st->path) {
-      QVariantMap m;
-      m["row"] = d.row;
-      m["col"] = d.col;
-      m["value"] = d.value;
-      pathList << m;
-    }
-    for (int n : st->failsAtDepth)
-      failList << n;
   }
 
   emit viewChanged();
@@ -459,11 +445,11 @@ void SolverController::runComparison(int runs, int timeLimitSeconds) {
 }
 
 void SolverController::finishComparison() {
-  lastBench = benchWatcher.result();
+  vector<BenchRow> rows = benchWatcher.result();
   setBusy(false);
 
   comparisonList.clear();
-  for (const BenchRow &row : lastBench) {
+  for (const BenchRow &row : rows) {
     QVariantMap m;
     m["algorithm"] = QString::fromStdString(row.algorithm);
     m["status"] =
@@ -480,38 +466,4 @@ void SolverController::finishComparison() {
     comparisonList << m;
   }
   emit comparisonChanged();
-}
-
-QString SolverController::exportCsv() {
-  if (lastBench.empty()) {
-    setMessage("Run a comparison first.");
-    return QString();
-  }
-  QString dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-  if (dir.isEmpty()) dir = QDir::homePath();
-  QString path = dir + "/sudoku-ai-lab-results.csv";
-
-  QFile f(path);
-  if (!f.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    setMessage("Could not write " + path);
-    return QString();
-  }
-  QTextStream out(&f);
-  out << "puzzle,algorithm,status,recursive_calls,candidate_attempts,rejected,"
-         "backtracks,forced,max_depth,median_ms,runs\n";
-  QString name = puzzleName.isEmpty() ? QString("custom") : puzzleName;
-  for (const BenchRow &r : lastBench) {
-    out << name << ',' << QString::fromStdString(r.algorithm) << ','
-        << (r.timedOut ? QString("timeout") : QString::fromStdString(statusName(r.status)))
-        << ',';
-    if (r.timedOut)
-      out << ",,,,,";
-    else
-      out << r.stats.recursiveCalls << ',' << r.stats.candidateAttempts << ','
-          << r.stats.rejectedCandidates << ',' << r.stats.backtracks << ','
-          << r.stats.forcedPlacements << ',' << r.stats.maxDepth;
-    out << ',' << r.medianMs << ',' << r.runs << '\n';
-  }
-  setMessage("Saved to " + path);
-  return path;
 }

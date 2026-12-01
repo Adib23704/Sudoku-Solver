@@ -30,8 +30,6 @@ class SolverController : public QObject {
   Q_PROPERTY(QString action READ action NOTIFY viewChanged)
 
   Q_PROPERTY(QVariantMap liveStats READ liveStats NOTIFY viewChanged)
-  Q_PROPERTY(QVariantList path READ path NOTIFY viewChanged)
-  Q_PROPERTY(QVariantList failsByDepth READ failsByDepth NOTIFY viewChanged)
   Q_PROPERTY(bool hasReplay READ hasReplay NOTIFY viewChanged)
   Q_PROPERTY(int eventIndex READ eventIndex NOTIFY viewChanged)
   Q_PROPERTY(int eventCount READ eventCount NOTIFY viewChanged)
@@ -65,8 +63,6 @@ public:
   int activeTick() const { return aTick; }
   QString action() const { return actionText; }
   QVariantMap liveStats() const { return live; }
-  QVariantList path() const { return pathList; }
-  QVariantList failsByDepth() const { return failList; }
   bool hasReplay() const { return replayLoaded; }
   int eventIndex() const { return replay.position(); }
   int eventCount() const { return replay.size(); }
@@ -107,7 +103,6 @@ public slots:
   void backToEditor();
 
   void runComparison(int runs, int timeLimitSeconds);
-  QString exportCsv();
 
 signals:
   void viewChanged();
@@ -141,7 +136,7 @@ private:
   QStringList puzzles;
   QString puzzleName;
   int algoIndex = 2;
-  int speed = 2;
+  int speed = 1;
   bool uniqueCheck = false;
   double budget = 0;
 
@@ -151,10 +146,9 @@ private:
   QTimer timer;
   atomic<bool> cancelFlag{false};
 
-  QVariantList cellList, givenList, candidateList, pathList, failList;
+  QVariantList cellList, givenList, candidateList;
   QVariantMap live, resultMap;
   QVariantList comparisonList;
-  vector<BenchRow> lastBench;
   int aRow = -1, aCol = -1, aKind = 0, aValue = 0, aTick = 0;
   QString actionText;
 

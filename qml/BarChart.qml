@@ -9,12 +9,12 @@ Rectangle {
   property var rows: []
 
   color: Theme.panel
-  radius: 10
+  radius: 6
   border.width: 1
   border.color: Theme.border
   implicitHeight: 150
 
-  readonly property var colors: [Theme.orange, Theme.cyan, Theme.green]
+  readonly property var colors: [Theme.amber, Theme.blue, Theme.green]
 
   function maxValue() {
     var m = 0;

@@ -6,22 +6,14 @@
 
 using namespace std;
 
-struct GuessStep {
-  int row;
-  int col;
-  int value;
-};
-
 struct ReplayState {
   Board board{};
-  vector<GuessStep> path;
+  vector<int> guessCells;
   long long tried = 0;
   long long rejected = 0;
   long long placed = 0;
   long long forced = 0;
   long long backtracks = 0;
-  int depth = 0;
-  vector<int> failsAtDepth;
 };
 
 class EventReplay {
@@ -38,12 +30,10 @@ public:
   bool stepBack();
 
 private:
-  static constexpr int SNAP_EVERY = 256;
-
   void apply(ReplayState &st, const SolverEvent &e) const;
 
+  Board startBoard{};
   vector<SolverEvent> events;
-  vector<ReplayState> snapshots;
   ReplayState current;
   int pos = 0;
 };

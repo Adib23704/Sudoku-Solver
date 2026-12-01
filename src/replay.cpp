@@ -14,25 +14,17 @@ void EventReplay::apply(ReplayState &st, const SolverEvent &e) const {
     st.board[e.row][e.col] = e.value;
     st.placed++;
     if (e.reason == PlacementReason::Guess) {
-      st.path.push_back({e.row, e.col, e.value});
+      st.guessCells.push_back(e.row * 9 + e.col);
     } else {
       st.forced++;
     }
-    st.depth = static_cast<int>(st.path.size());
     break;
   case EventType::NumberRemoved:
     st.board[e.row][e.col] = 0;
-    if (!st.path.empty() && st.path.back().row == e.row && st.path.back().col == e.col) {
-      st.path.pop_back();
+    if (!st.guessCells.empty() && st.guessCells.back() == e.row * 9 + e.col) {
+      st.guessCells.pop_back();
       st.backtracks++;
     }
-    st.depth = static_cast<int>(st.path.size());
-    break;
-  case EventType::BranchFailed:
-    if (static_cast<int>(st.failsAtDepth.size()) <= e.depth) {
-      st.failsAtDepth.resize(e.depth + 1, 0);
-    }
-    st.failsAtDepth[e.depth]++;
     break;
   default:
     break;
@@ -40,19 +32,10 @@ void EventReplay::apply(ReplayState &st, const SolverEvent &e) const {
 }
 
 void EventReplay::load(const Board &start, const vector<SolverEvent> &evs) {
+  startBoard = start;
   events = evs;
-  snapshots.clear();
-
-  ReplayState st;
-  st.board = start;
-  snapshots.push_back(st);
-
-  for (size_t i = 0; i < events.size(); i++) {
-    apply(st, events[i]);
-    if ((i + 1) % SNAP_EVERY == 0) snapshots.push_back(st);
-  }
-
-  current = snapshots[0];
+  current = ReplayState{};
+  current.board = startBoard;
   pos = 0;
 }
 
@@ -64,12 +47,11 @@ const SolverEvent *EventReplay::lastEvent() const {
 void EventReplay::seek(int newPos) {
   if (newPos < 0) newPos = 0;
   if (newPos > static_cast<int>(events.size())) newPos = static_cast<int>(events.size());
-  if (snapshots.empty()) return;
 
-  if (newPos < pos || newPos - pos > SNAP_EVERY) {
-    int k = newPos / SNAP_EVERY;
-    current = snapshots[k];
-    pos = k * SNAP_EVERY;
+  if (newPos < pos) {
+    current = ReplayState{};
+    current.board = startBoard;
+    pos = 0;
   }
   while (pos < newPos) {
     apply(current, events[pos]);

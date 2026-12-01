@@ -1,10 +1,11 @@
 import QtQuick
+import QtQuick.Layouts
 import SudokuLab
 
 Rectangle {
   id: root
   color: Theme.panel
-  radius: 10
+  radius: 6
   border.width: 1
   border.color: Theme.border
 
@@ -19,22 +20,20 @@ Rectangle {
     delegate: Rectangle {
       width: list.width
       height: 24
-      radius: 5
-      color: lab.currentPuzzle === modelData ? Theme.panelAlt : mouse.containsMouse ? Qt.rgba(1, 1, 1, 0.04) : "transparent"
+      radius: 4
+      color: lab.currentPuzzle === modelData ? Theme.panelAlt : "transparent"
 
       Text {
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
         anchors.leftMargin: 8
         text: modelData
-        color: lab.currentPuzzle === modelData ? Theme.cyan : Theme.textDim
+        color: lab.currentPuzzle === modelData ? Theme.blue : Theme.textDim
         font.pixelSize: 11
         font.bold: lab.currentPuzzle === modelData
       }
       MouseArea {
-        id: mouse
         anchors.fill: parent
-        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: lab.loadPuzzle(modelData)
       }

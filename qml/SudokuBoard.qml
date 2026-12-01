@@ -5,26 +5,16 @@ Item {
   id: board
 
   property bool showCandidates: true
-  property bool heat: false
   property int selected: -1
-  property int solvedWaveTick: 0
   readonly property bool editable: !lab.hasReplay && !lab.busy
 
-  implicitWidth: 560
-  implicitHeight: 560
+  implicitWidth: 520
+  implicitHeight: 520
 
   readonly property real side: Math.min(width, height)
   readonly property real cellSize: side / 9
 
   focus: true
-
-  Connections {
-    target: lab
-    function onViewChanged() {
-      if (lab.activeKind === 8)
-        board.solvedWaveTick++;
-    }
-  }
 
   Keys.onPressed: function (event) {
     if (!editable || selected < 0)
@@ -60,20 +50,15 @@ Item {
         width: board.cellSize
         height: board.cellSize
 
-        cellIndex: index
         value: lab.cells[index]
         given: lab.givens[index]
         mask: lab.candidates[index]
         showCandidates: board.showCandidates
-        heat: board.heat
 
         isActive: lab.hasReplay && lab.activeRow >= 0 && index === lab.activeRow * 9 + lab.activeCol
         kind: lab.activeKind
         eventValue: lab.activeValue
         tick: lab.activeTick
-        solvedWaveTick: board.solvedWaveTick
-
-        inActivePeer: lab.hasReplay && lab.activeRow >= 0 && (Math.floor(index / 9) === lab.activeRow || (index % 9) === lab.activeCol || (Math.floor(lab.activeRow / 3) * 3 + Math.floor(lab.activeCol / 3)) === (Math.floor(index / 27) * 3 + Math.floor((index % 9) / 3)))
         editSelected: board.editable && board.selected === index
 
         MouseArea {
@@ -111,7 +96,6 @@ Item {
       color: "transparent"
       border.width: 2
       border.color: Theme.borderStrong
-      radius: 4
     }
   }
 }

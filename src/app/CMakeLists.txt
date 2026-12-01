@@ -19,10 +19,7 @@ set(QML_FILE_LIST
     PuzzlePicker.qml
     SudokuCell.qml
     SudokuBoard.qml
-    ReplayBar.qml
-    SolverStats.qml
     BarChart.qml
-    HomePage.qml
     SolverPage.qml
     ComparePage.qml
 )
