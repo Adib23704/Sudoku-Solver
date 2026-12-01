@@ -14,8 +14,8 @@ Item {
     spacing: 16
 
     ColumnLayout {
-      Layout.preferredWidth: 215
-      Layout.maximumWidth: 215
+      Layout.preferredWidth: 228
+      Layout.maximumWidth: 228
       Layout.fillHeight: true
       spacing: 10
 
@@ -52,6 +52,15 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
       spacing: 12
+
+      Text {
+        visible: lab.message !== ""
+        Layout.fillWidth: true
+        text: lab.message
+        color: Theme.amber
+        font.pixelSize: 11
+        elide: Text.ElideRight
+      }
 
       Rectangle {
         Layout.fillWidth: true

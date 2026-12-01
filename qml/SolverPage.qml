@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 import QtQuick.Layouts
 import SudokuLab
 
@@ -13,49 +12,60 @@ Item {
     return v === undefined ? "-" : (v < 1 ? v.toFixed(3) : v.toFixed(2)) + " ms";
   }
 
-  FileDialog {
-    id: openDialog
-    title: "Open Sudoku Puzzle (.txt)"
-    nameFilters: ["Puzzle text files (*.txt)", "All files (*)"]
-    onAccepted: lab.loadPuzzleFile(selectedFile)
-  }
-
   RowLayout {
     anchors.fill: parent
     anchors.margins: 16
     spacing: 16
 
-    // Left: puzzles + algorithm + solve
+    // Left: puzzles + generate + tools + solve
     ColumnLayout {
-      Layout.preferredWidth: 215
-      Layout.maximumWidth: 215
+      Layout.preferredWidth: 228
+      Layout.maximumWidth: 228
       Layout.fillHeight: true
       spacing: 10
 
-      RowLayout {
-        Layout.fillWidth: true
-        Text {
-          text: "Puzzle"
-          color: Theme.textDim
-          font.pixelSize: 11
-          font.bold: true
-        }
-        Item {
-          Layout.fillWidth: true
-        }
-        AppButton {
-          text: "Open .txt"
-          implicitHeight: 24
-          fontSize: 11
-          enabledButton: !lab.busy
-          onClicked: openDialog.open()
-        }
+      Text {
+        text: "Puzzle"
+        color: Theme.textDim
+        font.pixelSize: 11
+        font.bold: true
       }
 
       PuzzlePicker {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 120
+      }
+
+      ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 6
+
+        RowLayout {
+          Layout.fillWidth: true
+          spacing: 4
+          Repeater {
+            model: lab.difficultyLabels
+            AppButton {
+              Layout.fillWidth: true
+              text: modelData
+              implicitHeight: 24
+              fontSize: 11
+              checked: lab.difficultyIndex === index
+              enabledButton: !lab.busy
+              onClicked: lab.difficultyIndex = index
+            }
+          }
+        }
+
+        AppButton {
+          Layout.fillWidth: true
+          text: "Generate " + lab.boardSize + "x" + lab.boardSize
+          implicitHeight: 28
+          fontSize: 11
+          enabledButton: !lab.busy
+          onClicked: lab.generate()
+        }
       }
 
       RowLayout {
@@ -65,13 +75,24 @@ Item {
           Layout.fillWidth: true
           text: "Validate"
           implicitHeight: 28
+          fontSize: 11
           enabledButton: !lab.busy && !lab.hasReplay
           onClicked: lab.validate()
         }
         AppButton {
           Layout.fillWidth: true
+          text: "Hint"
+          implicitHeight: 28
+          fontSize: 11
+          accent: Theme.green
+          enabledButton: !lab.busy && !lab.hasReplay
+          onClicked: lab.hint()
+        }
+        AppButton {
+          Layout.fillWidth: true
           text: "Clear"
           implicitHeight: 28
+          fontSize: 11
           enabledButton: !lab.busy
           onClicked: lab.clearBoard()
         }
@@ -94,7 +115,7 @@ Item {
       }
     }
 
-    // Center: board + simple playback controls
+    // Center: board + playback controls
     ColumnLayout {
       Layout.fillWidth: true
       Layout.fillHeight: true
@@ -103,7 +124,7 @@ Item {
       Text {
         Layout.fillWidth: true
         readonly property bool replaying: lab.hasReplay && lab.eventIndex < lab.eventCount
-        text: lab.busy ? "Solving..." : (replaying ? (lab.playing ? "Playing steps..." : "Paused") : (lab.message !== "" ? lab.message : lab.hasReplay ? "" : "Click a cell and type 1-9 (0 or Backspace clears)"))
+        text: lab.busy ? lab.busyText : (replaying ? (lab.playing ? "Playing steps..." : "Paused") : (lab.message !== "" ? lab.message : lab.hasReplay ? "" : ("Click cell: 1-9" + (lab.boardSize === 16 ? ", A-G" : "") + " (0 or Backspace clears)")))
         color: (!replaying && lab.message !== "") ? Theme.amber : Theme.textDim
         font.pixelSize: 11
         elide: Text.ElideRight
@@ -191,7 +212,7 @@ Item {
           id: opText
           anchors.fill: parent
           anchors.margins: 10
-          text: lab.busy ? lab.busyText : lab.hasReplay ? (lab.action !== "" ? lab.action : "Ready") : "Pick a puzzle and press Solve"
+          text: lab.busy ? lab.busyText : (lab.action !== "" ? lab.action : (lab.hasReplay ? "Ready" : "Pick or generate a puzzle, then Solve"))
           color: Theme.text
           font.pixelSize: 12
           wrapMode: Text.WordWrap

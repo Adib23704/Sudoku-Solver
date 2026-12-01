@@ -5,21 +5,30 @@
 
 using namespace std;
 
-using Board = array<array<int, 9>, 9>;
+constexpr int MAX_GRID = 16;
+constexpr int MAX_CELLS = 256;
 
-constexpr int ALL_DIGITS = 0x1FF;
+struct Board {
+  int size = 9;
+  int box = 3;
+  array<int, MAX_CELLS> cells{};
 
-inline int boxOf(int r, int c) {
-  return (r / 3) * 3 + (c / 3);
-}
+  int totalCells() const { return size * size; }
+  int allDigitsMask() const { return (1 << size) - 1; }
+  int boxOf(int r, int c) const { return (r / box) * box + (c / box); }
+  int at(int r, int c) const { return cells[r * size + c]; }
+  int &at(int r, int c) { return cells[r * size + c]; }
+};
+
 inline int bitOf(int d) {
   return 1 << (d - 1);
 }
 
 int countBits(int mask);
-int firstDigit(int mask);
+int firstDigit(int mask, int maxDigits = MAX_GRID);
+string digitText(int d);
 
-Board makeEmptyBoard();
+Board makeEmptyBoard(int size = 9);
 int countEmptyCells(const Board &b);
 
 bool parseBoardText(const string &text, Board &out, string &err);
@@ -29,4 +38,4 @@ string validatePuzzle(const Board &b);
 
 bool isValidSolution(const Board &sol, const Board &puzzle);
 
-array<int, 81> computeCandidates(const Board &b);
+array<int, MAX_CELLS> computeCandidates(const Board &b);

@@ -62,6 +62,25 @@ Window {
         }
 
         Item {
+          Layout.preferredWidth: 8
+        }
+
+        AppButton {
+          text: "9x9"
+          checked: lab.boardSize === 9
+          enabledButton: !lab.busy
+          implicitHeight: 28
+          onClicked: lab.setBoardSize(9)
+        }
+        AppButton {
+          text: "16x16"
+          checked: lab.boardSize === 16
+          enabledButton: !lab.busy
+          implicitHeight: 28
+          onClicked: lab.setBoardSize(16)
+        }
+
+        Item {
           Layout.fillWidth: true
         }
 

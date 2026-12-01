@@ -20,6 +20,14 @@ Item {
   readonly property bool removed: isActive && kind === 6
   readonly property int shownValue: (trying || rejected || removed) ? eventValue : value
 
+  function formatDigit(v) {
+    if (v >= 1 && v <= 9)
+      return String(v);
+    if (v >= 10 && v <= 16)
+      return String.fromCharCode(65 + (v - 10));
+    return "";
+  }
+
   onTickChanged: {
     if (isActive)
       flashAnim.restart();
@@ -51,8 +59,8 @@ Item {
   Text {
     anchors.centerIn: parent
     visible: cell.shownValue !== 0
-    text: cell.shownValue
-    font.pixelSize: cell.height * 0.52
+    text: cell.formatDigit(cell.shownValue)
+    font.pixelSize: cell.height * (lab.boardSize > 9 ? 0.48 : 0.52)
     font.bold: cell.given
     color: cell.given ? Theme.text : cell.trying ? Theme.blue : cell.rejected ? Theme.red : cell.removed ? Theme.amber : Theme.green
   }

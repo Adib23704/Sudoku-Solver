@@ -8,6 +8,7 @@ qt_add_executable(sudoku_lab
     ${CMAKE_SOURCE_DIR}/src/sudoku.cpp
     ${CMAKE_SOURCE_DIR}/src/solvers.cpp
     ${CMAKE_SOURCE_DIR}/src/replay.cpp
+    ${CMAKE_SOURCE_DIR}/src/features.cpp
 )
 
 target_include_directories(sudoku_lab PRIVATE ${CMAKE_SOURCE_DIR}/src)

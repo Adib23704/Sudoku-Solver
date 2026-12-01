@@ -3,6 +3,7 @@
 using namespace std;
 
 void EventReplay::apply(ReplayState &st, const SolverEvent &e) const {
+  int n = st.board.size;
   switch (e.type) {
   case EventType::CandidateTried:
     st.tried++;
@@ -11,17 +12,17 @@ void EventReplay::apply(ReplayState &st, const SolverEvent &e) const {
     st.rejected++;
     break;
   case EventType::NumberPlaced:
-    st.board[e.row][e.col] = e.value;
+    st.board.at(e.row, e.col) = e.value;
     st.placed++;
     if (e.reason == PlacementReason::Guess) {
-      st.guessCells.push_back(e.row * 9 + e.col);
+      st.guessCells.push_back(e.row * n + e.col);
     } else {
       st.forced++;
     }
     break;
   case EventType::NumberRemoved:
-    st.board[e.row][e.col] = 0;
-    if (!st.guessCells.empty() && st.guessCells.back() == e.row * 9 + e.col) {
+    st.board.at(e.row, e.col) = 0;
+    if (!st.guessCells.empty() && st.guessCells.back() == e.row * n + e.col) {
       st.guessCells.pop_back();
       st.backtracks++;
     }

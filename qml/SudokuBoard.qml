@@ -5,31 +5,42 @@ Item {
   id: board
 
   property int selected: -1
+  readonly property int n: lab.boardSize
+  readonly property int box: lab.boxSize
   readonly property bool editable: !lab.hasReplay && !lab.busy
 
   implicitWidth: 520
   implicitHeight: 520
 
   readonly property real side: Math.min(width, height)
-  readonly property real cellSize: side / 9
+  readonly property real cellSize: side / n
 
   focus: true
 
+  Connections {
+    target: lab
+    function onBoardSizeChanged() {
+      board.selected = -1;
+    }
+  }
+
   Keys.onPressed: function (event) {
-    if (!editable || selected < 0)
+    if (!editable || selected < 0 || selected >= n * n)
       return;
     if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
       lab.setCell(selected, event.key - Qt.Key_0);
+    } else if (n === 16 && event.key >= Qt.Key_A && event.key <= Qt.Key_G) {
+      lab.setCell(selected, 10 + (event.key - Qt.Key_A));
     } else if (event.key === Qt.Key_0 || event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) {
       lab.setCell(selected, 0);
-    } else if (event.key === Qt.Key_Left && selected % 9 > 0)
+    } else if (event.key === Qt.Key_Left && selected % n > 0)
       selected--;
-    else if (event.key === Qt.Key_Right && selected % 9 < 8)
+    else if (event.key === Qt.Key_Right && selected % n < n - 1)
       selected++;
-    else if (event.key === Qt.Key_Up && selected >= 9)
-      selected -= 9;
-    else if (event.key === Qt.Key_Down && selected < 72)
-      selected += 9;
+    else if (event.key === Qt.Key_Up && selected >= n)
+      selected -= n;
+    else if (event.key === Qt.Key_Down && selected < n * (n - 1))
+      selected += n;
     else
       return;
     event.accepted = true;
@@ -42,17 +53,17 @@ Item {
     anchors.centerIn: parent
 
     Repeater {
-      model: 81
+      model: board.n * board.n
       SudokuCell {
-        x: (index % 9) * board.cellSize
-        y: Math.floor(index / 9) * board.cellSize
+        x: (index % board.n) * board.cellSize
+        y: Math.floor(index / board.n) * board.cellSize
         width: board.cellSize
         height: board.cellSize
 
-        value: lab.cells[index]
-        given: lab.givens[index]
+        value: lab.cells[index] !== undefined ? lab.cells[index] : 0
+        given: lab.givens[index] === true
 
-        isActive: lab.hasReplay && lab.activeRow >= 0 && index === lab.activeRow * 9 + lab.activeCol
+        isActive: (lab.hasReplay || lab.hintActive) && lab.activeRow >= 0 && index === lab.activeRow * board.n + lab.activeCol
         kind: lab.activeKind
         eventValue: lab.activeValue
         tick: lab.activeTick
@@ -69,9 +80,9 @@ Item {
     }
 
     Repeater {
-      model: 2
+      model: board.box - 1
       Rectangle {
-        x: (index + 1) * 3 * board.cellSize - 1
+        x: (index + 1) * board.box * board.cellSize - 1
         y: 0
         width: 2
         height: grid.height
@@ -79,9 +90,9 @@ Item {
       }
     }
     Repeater {
-      model: 2
+      model: board.box - 1
       Rectangle {
-        y: (index + 1) * 3 * board.cellSize - 1
+        y: (index + 1) * board.box * board.cellSize - 1
         x: 0
         height: 2
         width: grid.width

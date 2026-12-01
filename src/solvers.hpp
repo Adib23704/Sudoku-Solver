@@ -26,6 +26,15 @@ enum class SolveStatus {
 
 string statusName(SolveStatus status);
 
+enum class Difficulty {
+  Easy = 0,
+  Medium = 1,
+  Hard = 2,
+  Extreme = 3
+};
+
+string difficultyName(Difficulty diff);
+
 enum class EventType {
   CellSelected,
   CandidatesUpdated,
@@ -93,6 +102,36 @@ struct BenchRow {
   bool correct = false;
 };
 
+struct PuzzleRating {
+  Difficulty difficulty = Difficulty::Easy;
+  string label;
+  int clues = 0;
+  long long recursiveCalls = 0;
+  long long backtracks = 0;
+  long long forcedPlacements = 0;
+};
+
+struct GeneratedPuzzle {
+  bool ok = false;
+  Board puzzle;
+  PuzzleRating rating;
+  string message;
+};
+
+struct HintResult {
+  bool available = false;
+  int row = -1;
+  int col = -1;
+  int value = 0;
+  PlacementReason reason = PlacementReason::Guess;
+  int candidateCount = 0;
+  string message;
+};
+
 SolveResult solveSudoku(const Board &puzzle, Algorithm algo, const SolveOptions &opt);
 
 BenchRow benchmarkAlgorithm(Algorithm algo, const Board &puzzle, int runs, double timeLimitMs, const atomic<bool> *cancel = nullptr);
+
+PuzzleRating ratePuzzleDifficulty(const Board &puzzle, const SolverStats &stats);
+GeneratedPuzzle generatePuzzle(int size, Difficulty target, const atomic<bool> *cancel = nullptr);
+HintResult computeHint(const Board &puzzle);
