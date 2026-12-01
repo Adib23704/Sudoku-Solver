@@ -65,5 +65,5 @@ qt_add_resources(sudoku_solver puzzle_files
 target_link_libraries(sudoku_solver PRIVATE Qt6::Quick Qt6::Concurrent)
 set_target_properties(sudoku_solver PROPERTIES
     WIN32_EXECUTABLE TRUE
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/build/app"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/app"
 )
