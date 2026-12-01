@@ -12,7 +12,7 @@ endif()
 find_package(Qt6 6.4 COMPONENTS Quick QuickControls2 Concurrent REQUIRED)
 qt_standard_project_setup()
 
-qt_add_executable(sudoku_lab
+qt_add_executable(sudoku_solver
     src/app/main.cpp
     src/app/SolverController.cpp
     src/app/SolverController.hpp
@@ -22,7 +22,7 @@ qt_add_executable(sudoku_lab
     src/features.cpp
 )
 
-target_include_directories(sudoku_lab PRIVATE
+target_include_directories(sudoku_solver PRIVATE
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/src/app
 )
@@ -48,7 +48,7 @@ foreach(f ${QML_FILE_LIST})
     set_source_files_properties(${QML_DIR}/${f} PROPERTIES QT_RESOURCE_ALIAS ${f})
 endforeach()
 
-qt_add_qml_module(sudoku_lab
+qt_add_qml_module(sudoku_solver
     URI SudokuLab
     VERSION 1.0
     RESOURCE_PREFIX /
@@ -56,14 +56,14 @@ qt_add_qml_module(sudoku_lab
 )
 
 file(GLOB_RECURSE PUZZLE_FILES ${CMAKE_SOURCE_DIR}/puzzles/*.txt)
-qt_add_resources(sudoku_lab puzzle_files
+qt_add_resources(sudoku_solver puzzle_files
     PREFIX /puzzles
     BASE ${CMAKE_SOURCE_DIR}/puzzles
     FILES ${PUZZLE_FILES}
 )
 
-target_link_libraries(sudoku_lab PRIVATE Qt6::Quick Qt6::Concurrent)
-set_target_properties(sudoku_lab PROPERTIES
+target_link_libraries(sudoku_solver PRIVATE Qt6::Quick Qt6::Concurrent)
+set_target_properties(sudoku_solver PROPERTIES
     WIN32_EXECUTABLE TRUE
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/app"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/build/app"
 )
