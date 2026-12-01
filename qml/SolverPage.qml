@@ -17,7 +17,6 @@ Item {
     anchors.margins: 16
     spacing: 16
 
-    // Left: puzzles + generate + tools + solve
     ColumnLayout {
       Layout.preferredWidth: 228
       Layout.maximumWidth: 228
@@ -115,7 +114,6 @@ Item {
       }
     }
 
-    // Center: board + playback controls
     ColumnLayout {
       Layout.fillWidth: true
       Layout.fillHeight: true
@@ -193,7 +191,6 @@ Item {
       }
     }
 
-    // Right: current step + clean stats table
     ColumnLayout {
       Layout.preferredWidth: 250
       Layout.maximumWidth: 250

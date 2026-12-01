@@ -19,7 +19,6 @@ QtObject {
   readonly property color red: "#e05d6f"
   readonly property color amber: "#d99b38"
 
-  // Matches Kind enum in SolverController.cpp
   function kindColor(kind) {
     switch (kind) {
     case 1:

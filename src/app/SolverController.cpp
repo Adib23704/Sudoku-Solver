@@ -193,7 +193,7 @@ void SolverController::validate() {
   QString text = QString("Valid %1x%1 (%2 clues). ").arg(currentSize).arg(clues);
   if (r.status == SolveStatus::Solved) {
     PuzzleRating rating = ratePuzzleDifficulty(startBoard, r.stats);
-    text += QString("Unique solution — Rated: %1.").arg(QString::fromStdString(rating.label));
+    text += QString("Unique solution - Rated: %1.").arg(QString::fromStdString(rating.label));
   } else if (r.status == SolveStatus::MultipleSolutions) {
     text += "Multiple solutions.";
   } else if (r.status == SolveStatus::NoSolution) {
@@ -336,7 +336,7 @@ void SolverController::finishSolve() {
     setMessage("Search exceeded event cap; showing first 250,000 events.");
   else if (r.status == SolveStatus::Solved) {
     PuzzleRating rating = ratePuzzleDifficulty(startBoard, r.stats);
-    setMessage(QString("Solved — unique solution (%1).").arg(QString::fromStdString(rating.label)));
+    setMessage(QString("Solved - unique solution (%1).").arg(QString::fromStdString(rating.label)));
   }
 
   replay.load(startBoard, r.events);

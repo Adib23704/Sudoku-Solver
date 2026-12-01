@@ -10,10 +10,10 @@ Window {
   minimumWidth: 960
   minimumHeight: 620
   visible: true
-  title: "Sudoku Solver — CSE246"
+  title: "Sudoku Solver - CSE246"
   color: Theme.bg
 
-  property int page: 0   // 0 solver, 1 compare
+  property int page: 0
 
   ColumnLayout {
     anchors.fill: parent

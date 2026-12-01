@@ -180,7 +180,6 @@ Board makeSolvedBoard(int size, mt19937 &rng, const atomic<bool> *cancel) {
     vector<int> digits(size);
     iota(digits.begin(), digits.end(), 1);
 
-    // Seed non-overlapping diagonal boxes first for fast randomized diversity.
     for (int diag = 0; diag < b.box; diag++) {
       shuffle(digits.begin(), digits.end(), rng);
       int start = diag * b.box;
@@ -211,7 +210,6 @@ GeneratedPuzzle generatePuzzle(int size, Difficulty target, const atomic<bool> *
   mt19937 rng(rd());
   auto deadline = chrono::steady_clock::now() + chrono::milliseconds(size == 16 ? 3500 : 2500);
 
-  // Clue floor per grid size and target difficulty.
   int minClues = 22;
   if (size == 9) {
     if (target == Difficulty::Easy)
@@ -342,13 +340,12 @@ HintResult computeHint(const Board &puzzle) {
     for (int c = 0; c < n; c++) {
       if (puzzle.at(r, c) != 0) continue;
       if (cands[r * n + c] == 0) {
-        hint.message = "Dead end at R" + to_string(r + 1) + "C" + to_string(c + 1) + " — no valid digits.";
+        hint.message = "Dead end at R" + to_string(r + 1) + "C" + to_string(c + 1) + " - no valid digits.";
         return hint;
       }
     }
   }
 
-  // 1. Prefer an obvious naked single first.
   for (int r = 0; r < n; r++) {
     for (int c = 0; c < n; c++) {
       if (puzzle.at(r, c) != 0) continue;
@@ -361,13 +358,12 @@ HintResult computeHint(const Board &puzzle) {
         hint.value = d;
         hint.reason = PlacementReason::NakedSingle;
         hint.candidateCount = 1;
-        hint.message = "Hint: R" + to_string(r + 1) + "C" + to_string(c + 1) + " = " + digitText(d) + " (only candidate — naked single)";
+        hint.message = "Hint: R" + to_string(r + 1) + "C" + to_string(c + 1) + " = " + digitText(d) + " (only candidate - naked single)";
         return hint;
       }
     }
   }
 
-  // 2. Next check hidden singles in each row, column, and box.
   static const char *unitNames[3] = {"row", "column", "box"};
   for (int type = 0; type < 3; type++) {
     for (int i = 0; i < n; i++) {
@@ -398,14 +394,13 @@ HintResult computeHint(const Board &puzzle) {
           hint.value = d;
           hint.reason = PlacementReason::HiddenSingle;
           hint.candidateCount = countBits(cands[tr * n + tc]);
-          hint.message = "Hint: R" + to_string(tr + 1) + "C" + to_string(tc + 1) + " = " + digitText(d) + " (only place in " + unitNames[type] + " " + to_string(i + 1) + " — hidden single)";
+          hint.message = "Hint: R" + to_string(tr + 1) + "C" + to_string(tc + 1) + " = " + digitText(d) + " (only place in " + unitNames[type] + " " + to_string(i + 1) + " - hidden single)";
           return hint;
         }
       }
     }
   }
 
-  // 3. Otherwise solve and reveal the MRV cell with fewest candidates.
   SolveOptions opt;
   opt.solutionLimit = 2;
   opt.timeLimitMs = 5000;

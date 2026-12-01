@@ -1,4 +1,4 @@
-# Sudoku Solver — Algorithm Notes (CSE246)
+# Sudoku Solver - Algorithm Notes (CSE246)
 
 ## Representation
 - Supports `9x9` (`3x3` boxes, digits `1..9`) and `16x16` (`4x4` boxes, digits `1..9, A..G`), with `0` for empty cells.
