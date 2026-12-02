@@ -5,6 +5,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+if(MSVC)
+    add_compile_options(/Zc:__cplusplus)
+endif()
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -67,3 +71,25 @@ set_target_properties(sudoku_solver PROPERTIES
     WIN32_EXECUTABLE TRUE
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/app"
 )
+
+if(WIN32)
+    get_target_property(_qmake_exe Qt6::qmake IMPORTED_LOCATION)
+    if(_qmake_exe)
+        get_filename_component(_qt_bin_dir "${_qmake_exe}" DIRECTORY)
+        find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${_qt_bin_dir}" NO_DEFAULT_PATH)
+        if(WINDEPLOYQT_EXECUTABLE)
+            get_filename_component(_cxx_bin_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
+            add_custom_command(TARGET sudoku_solver POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -E env "PATH=${_qt_bin_dir};${_cxx_bin_dir};$ENV{PATH}"
+                    "${WINDEPLOYQT_EXECUTABLE}"
+                    $<IF:$<CONFIG:Debug>,--debug,--release>
+                    --no-translations
+                    --no-opengl-sw
+                    --skip-plugin-types qmltooling
+                    --qmldir "${CMAKE_SOURCE_DIR}/qml"
+                    "$<TARGET_FILE:sudoku_solver>"
+                COMMENT "Deploying Qt runtime dependencies for sudoku_solver"
+            )
+        endif()
+    endif()
+endif()

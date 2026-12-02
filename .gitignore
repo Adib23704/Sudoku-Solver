@@ -1,8 +1,4 @@
 build/
-build-*/
-app/
 lib/
-*.user
 .vscode/
-.idea/
 docs/reference/
